@@ -1,0 +1,106 @@
+@import 'tailwindcss';
+
+/* Fonts come from next/font (self-hosted, no layout shift) via CSS variables — same as the storefront */
+@theme inline {
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+/* Noctis brand tokens (copied from apps/web) */
+@theme {
+  --color-ink: #0a0a0b;
+  --color-coal: #111112;
+  --color-graphite: #19191b;
+  --color-steel: #2a2a2d;
+  --color-bone: #f5f3f0;
+  --color-mist: #a3a3a8;
+  --color-ember: #ff7a1a;
+  --color-ember-soft: #ffb27a;
+  --color-ice: #c9c9cf;
+  --color-plasma: #ff4d1f;
+  --color-volt: #f59e0b;
+  --color-peach: #ffb35c;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-shimmer: shimmer 1.4s ease-in-out infinite;
+  --animate-progress: progress 1.1s ease-in-out infinite;
+  --animate-fade-in: fade-in 180ms var(--ease-out-expo);
+
+  @keyframes shimmer {
+    0%,
+    100% {
+      opacity: 0.45;
+    }
+    50% {
+      opacity: 0.9;
+    }
+  }
+  @keyframes progress {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(250%);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@layer base {
+  html {
+    background: var(--color-ink);
+    color: var(--color-bone);
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: var(--color-ink);
+    font-family: var(--font-sans);
+    min-height: 100dvh;
+  }
+  ::selection {
+    background: var(--color-ember);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ember);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.65);
+    backdrop-filter: blur(4px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Thin dark scrollbars inside panels */
+  .nx-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-steel) transparent;
+  }
+}
