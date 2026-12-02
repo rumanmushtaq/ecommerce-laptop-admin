@@ -44,7 +44,12 @@ export function MoneyField<T extends FieldValues, TOut = T>({ control, name, lab
                 name={field.name}
                 inputMode="decimal"
                 value={shown}
-                onFocus={() => setDraft(shown.replace(/,/g, ''))}
+                onFocus={(e) => {
+                  setDraft(shown.replace(/,/g, ''))
+                  // Swapping "180,000" for "180000" drops the selection; re-select so typing replaces the value
+                  const input = e.currentTarget
+                  requestAnimationFrame(() => input.select())
+                }}
                 onChange={(e) => {
                   const raw = e.target.value.replace(/[^\d.]/g, '')
                   setDraft(raw)
