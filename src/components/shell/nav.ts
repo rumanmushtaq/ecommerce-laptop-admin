@@ -5,6 +5,9 @@ import {
   Contact,
   FileText,
   FolderTree,
+  Factory,
+  ClipboardList,
+  Tags,
   LayoutDashboard,
   Package,
   Receipt,
@@ -26,7 +29,7 @@ export interface NavItem {
   description: string
 }
 
-export const CURRENT_PHASE = 1
+export const CURRENT_PHASE = 2
 
 export const NAV: NavItem[] = [
   { label: 'Overview', href: '/', icon: LayoutDashboard, phase: 1, section: 'Main', description: 'Your start page' },
@@ -46,7 +49,16 @@ export const NAV: NavItem[] = [
     permission: 'catalog.view',
     phase: 2,
     section: 'Catalog',
-    description: 'Category tree, attributes and brands',
+    description: 'Category tree with images, subcategories and specs',
+  },
+  {
+    label: 'Brands',
+    href: '/brands',
+    icon: Tags,
+    permission: 'catalog.view',
+    phase: 2,
+    section: 'Catalog',
+    description: 'Makers and their logos',
   },
   {
     label: 'Inventory',
@@ -55,7 +67,25 @@ export const NAV: NavItem[] = [
     permission: 'catalog.view',
     phase: 2,
     section: 'Catalog',
-    description: 'Stock levels, suppliers and purchase orders',
+    description: 'Stock levels, adjustments and movement history',
+  },
+  {
+    label: 'Suppliers',
+    href: '/suppliers',
+    icon: Factory,
+    permission: 'purchasing.manage',
+    phase: 2,
+    section: 'Catalog',
+    description: 'Who you buy stock from',
+  },
+  {
+    label: 'Purchase orders',
+    href: '/purchase-orders',
+    icon: ClipboardList,
+    permission: 'purchasing.manage',
+    phase: 2,
+    section: 'Catalog',
+    description: 'Order stock and receive it into inventory',
   },
   {
     label: 'Orders',
