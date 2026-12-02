@@ -11,6 +11,7 @@ import {
   LayoutDashboard,
   Package,
   Receipt,
+  Undo2,
   ShoppingBag,
   TicketPercent,
   Users,
@@ -29,7 +30,7 @@ export interface NavItem {
   description: string
 }
 
-export const CURRENT_PHASE = 2
+export const CURRENT_PHASE = 4
 
 export const NAV: NavItem[] = [
   { label: 'Overview', href: '/', icon: LayoutDashboard, phase: 1, section: 'Main', description: 'Your start page' },
@@ -94,7 +95,16 @@ export const NAV: NavItem[] = [
     permission: 'orders.view',
     phase: 4,
     section: 'Sales',
-    description: 'Order timeline, status changes and returns',
+    description: 'Order timeline, status changes and invoices',
+  },
+  {
+    label: 'Returns',
+    href: '/returns',
+    icon: Undo2,
+    permission: 'orders.view',
+    phase: 4,
+    section: 'Sales',
+    description: 'Approve, receive and refund returns',
   },
   {
     label: 'Customers',
