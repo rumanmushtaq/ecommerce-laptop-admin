@@ -47,7 +47,7 @@ test.describe('discount codes list (mocked API)', () => {
     await expect(night).toContainText('Until')
     await expect(night.locator('[data-state]')).toHaveText('Active')
     const welcome = rowFor(page, 'WELCOME500')
-    await expect(welcome).toContainText('Rs 500 off orders over Rs 20,000')
+    await expect(welcome).toContainText('Rs 500 off orders of Rs 20,000 or more')
     await expect(welcome.getByTestId('uses')).toHaveText('0 / ∞')
     await expect(welcome).toContainText('No end date')
     await expect(rowFor(page, 'LAUNCH50').locator('[data-state]')).toHaveText('Used up')
@@ -117,7 +117,7 @@ test.describe('create and edit (mocked API)', () => {
     await dialog.getByLabel('Maximum uses (optional)').fill('200')
     const ends = karachiInput(30)
     await dialog.getByLabel('Ends', { exact: true }).fill(ends)
-    await expect(dialog.getByTestId('discount-preview')).toHaveText('Shoppers see: 25% off orders over Rs 50,000')
+    await expect(dialog.getByTestId('discount-preview')).toHaveText('Shoppers see: 25% off orders of Rs 50,000 or more')
     await dialog.getByRole('button', { name: 'Create code' }).click()
     await expect(dialog).toBeHidden()
 
@@ -131,7 +131,7 @@ test.describe('create and edit (mocked API)', () => {
       endsAt: `${ends}:00+05:00`,
       active: true,
     })
-    await expect(page.getByRole('status').filter({ hasText: 'SUMMER25 created — 25% off orders over Rs 50,000.' })).toBeVisible()
+    await expect(page.getByRole('status').filter({ hasText: 'SUMMER25 created — 25% off orders of Rs 50,000 or more.' })).toBeVisible()
     await expect(rowFor(page, 'SUMMER25').getByTestId('uses')).toHaveText('0 / 200')
     await expect(tab(page, 'All')).toHaveAttribute('data-count', '8')
     await expect(tab(page, 'Active')).toHaveAttribute('data-count', '4')

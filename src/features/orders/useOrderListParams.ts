@@ -2,7 +2,7 @@
 
 import { ORDER_STATUSES, PAYMENT_STATUSES, type OrderStatus, type PaymentStatus } from '@/shared'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { useCallback, useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import type { OrderFilters } from './useOrders'
 
 export const DEFAULT_SORT = 'createdAt:desc'
@@ -48,14 +48,21 @@ export function useOrderListParams() {
     }
   }, [search])
 
+  // Two quick changes (From, then To) before the URL catches up: the second builds on the first
+  const pending = useRef<string | null>(null)
+  useEffect(() => {
+    pending.current = null
+  }, [search])
+
   const update = useCallback(
     (patch: Patch) => {
-      const next = new URLSearchParams(search.toString())
+      const next = new URLSearchParams(pending.current ?? search.toString())
       for (const [key, value] of Object.entries(patch)) {
         if (value === undefined || value === '' || value === false || (key === 'sort' && value === DEFAULT_SORT)) next.delete(key)
         else next.set(key, value === true ? '1' : String(value))
       }
       const qs = next.toString()
+      pending.current = qs
       router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
     },
     [search, router, pathname],

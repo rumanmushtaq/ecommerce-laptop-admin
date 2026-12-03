@@ -157,7 +157,7 @@ test.describe('discount codes (real API)', () => {
     await dialog.getByLabel('Minimum order').fill('250000')
     await dialog.getByRole('button', { name: 'Create code' }).click()
     await expect(dialog).toBeHidden()
-    await expect(rowFor(page, fixed)).toContainText('Rs 5,000 off orders over Rs 250,000')
+    await expect(rowFor(page, fixed)).toContainText('Rs 5,000 off orders of Rs 250,000 or more')
     const q = await quote(page, fixed)
     expect(q.status, JSON.stringify(q.body)).toBe(200)
     expect(q.body.discount).toBe(5_000_00)
