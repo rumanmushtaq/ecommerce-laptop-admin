@@ -103,7 +103,7 @@ export default function TeamPage() {
   if (!allowed || (isApiError(team.error) && team.error.status === 403)) return <ForbiddenView />
 
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <PageHeader
         eyebrow="Store"
         title="Team"

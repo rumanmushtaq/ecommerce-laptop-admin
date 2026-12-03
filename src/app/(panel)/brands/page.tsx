@@ -55,7 +55,7 @@ export default function BrandsPage() {
   const items = brands.data?.items ?? []
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <PageHeader
         eyebrow="Catalog"
         title="Brands"

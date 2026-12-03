@@ -156,7 +156,7 @@ export function CustomersPage() {
   const filtered = Boolean(filters.q || filters.hasAccount)
 
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <PageHeader
         eyebrow="Sales"
         title="Customers"

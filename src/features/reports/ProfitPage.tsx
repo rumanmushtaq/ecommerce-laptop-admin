@@ -237,7 +237,7 @@ export function ProfitPage() {
   const margin = t && t.revenue ? Math.round((t.netProfit / t.revenue) * 100) : null
 
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-5">
+    <div className="flex w-full flex-col gap-5">
       <PageHeader
         eyebrow="Money"
         title="Profit & loss"

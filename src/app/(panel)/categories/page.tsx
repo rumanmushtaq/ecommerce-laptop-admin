@@ -45,7 +45,7 @@ export default function CategoriesPage() {
   const subs = items.reduce((n, c) => n + c.subcategories.length, 0)
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <PageHeader
         eyebrow="Catalog"
         title="Categories"

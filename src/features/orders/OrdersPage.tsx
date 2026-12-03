@@ -198,7 +198,7 @@ export function OrdersPage() {
   const tabLabel = filters.status ? STATUS_LABELS[filters.status].toLowerCase() : ''
 
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-5">
+    <div className="flex w-full flex-col gap-5">
       <PageHeader
         eyebrow="Sales"
         title="Orders"

@@ -23,7 +23,7 @@ const isStatus = (v: string | null): v is (typeof PRODUCT_STATUSES)[number] =>
 
 /**
  * Search, filters and sort for the product list, kept in the URL query string
- * (?q=&status=&categoryId=&subcategoryId=&brandId=&lowStock=1&sort=) so a reload or a shared link shows the same list.
+ * (?q=&status=&categoryId=&subcategoryId=&brandId=&lowStock=1&sort=&page=) so a reload or a shared link shows the same list.
  */
 export function useProductListParams() {
   const search = useSearchParams()
@@ -40,16 +40,26 @@ export function useProductListParams() {
       brandId: search.get('brandId') || undefined,
       lowStock: search.get('lowStock') === '1' || search.get('lowStock') === 'true' || undefined,
       sort: sort && SORT_OPTIONS.some((o) => o.value === sort) ? sort : DEFAULT_SORT,
+      page: Math.max(1, Math.floor(Number(search.get('page'))) || 1),
     }
   }, [search])
 
   const update = useCallback(
-    (patch: Partial<Record<keyof ProductListParams, string | boolean | undefined>>) => {
+    (patch: Partial<Record<keyof ProductListParams, string | number | boolean | undefined>>) => {
       const next = new URLSearchParams(search.toString())
       for (const [key, value] of Object.entries(patch)) {
-        if (value === undefined || value === '' || value === false || (key === 'sort' && value === DEFAULT_SORT)) next.delete(key)
+        if (
+          value === undefined ||
+          value === '' ||
+          value === false ||
+          (key === 'sort' && value === DEFAULT_SORT) ||
+          (key === 'page' && Number(value) <= 1)
+        )
+          next.delete(key)
         else next.set(key, value === true ? '1' : String(value))
       }
+      // New search, filters or sort start again on the first page
+      if (!('page' in patch)) next.delete('page')
       // A subcategory only makes sense inside its category
       if ('categoryId' in patch && !('subcategoryId' in patch)) next.delete('subcategoryId')
       const qs = next.toString()

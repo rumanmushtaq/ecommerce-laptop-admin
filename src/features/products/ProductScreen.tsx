@@ -17,7 +17,7 @@ import { useProduct } from './useProducts'
 
 function EditorSkeleton() {
   return (
-    <div aria-busy className="mx-auto flex max-w-6xl flex-col gap-6" role="status">
+    <div aria-busy className="flex w-full flex-col gap-6" role="status">
       <span className="sr-only">Loading product…</span>
       <span className="h-8 w-72 max-w-full animate-shimmer rounded-lg bg-white/[0.07]" />
       {[220, 160, 140].map((h, i) => (

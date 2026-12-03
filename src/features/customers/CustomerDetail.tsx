@@ -162,7 +162,7 @@ function Detail({ c }: { c: CustomerDetailDto }) {
   const router = useRouter()
   const tableHeight = `${Math.min(Math.max(c.orders.length, 3), 8) * 56 + 46}px`
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <div className="flex flex-col gap-4">
         <BackLink />
         <div className="min-w-0">
@@ -258,7 +258,7 @@ export function CustomerDetail({ id }: { id: string }) {
 
   if (q.isPending) {
     return (
-      <div className="mx-auto flex max-w-6xl flex-col gap-6" aria-busy>
+      <div className="flex w-full flex-col gap-6" aria-busy>
         <BackLink />
         <span className="h-8 w-56 animate-shimmer rounded-lg bg-white/[0.07]" />
         <span className="h-24 animate-shimmer rounded-2xl bg-white/[0.04]" />
@@ -270,7 +270,7 @@ export function CustomerDetail({ id }: { id: string }) {
   if (q.isError) {
     const missing = isApiError(q.error) && q.error.status === 404
     return (
-      <div className="mx-auto flex max-w-6xl flex-col gap-6">
+      <div className="flex w-full flex-col gap-6">
         <BackLink />
         <Alert>{missing ? 'This customer doesn’t exist.' : q.error.message}</Alert>
         {!missing ? (

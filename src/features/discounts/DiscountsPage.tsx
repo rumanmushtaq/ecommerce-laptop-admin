@@ -222,7 +222,7 @@ export function DiscountsPage() {
     counts ? (value === 'all' ? DISCOUNT_STATES.reduce((s, st) => s + (counts[st] ?? 0), 0) : (counts[value] ?? 0)) : undefined
 
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <PageHeader
         eyebrow="Store"
         title="Discount codes"

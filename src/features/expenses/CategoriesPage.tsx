@@ -154,7 +154,7 @@ export function CategoriesPage() {
   const edit = dialog.mode === 'edit' ? dialog.category : undefined
 
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-5">
+    <div className="flex w-full flex-col gap-5">
       <PageHeader
         eyebrow="Money"
         title="Expense categories"

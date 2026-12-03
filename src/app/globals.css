@@ -62,6 +62,8 @@
     background: var(--color-ink);
     color: var(--color-bone);
     color-scheme: dark;
+    /* Page scrollbar in the brand orange */
+    scrollbar-color: var(--color-ember) var(--color-ink);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }

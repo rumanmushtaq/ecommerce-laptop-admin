@@ -337,7 +337,7 @@ export function OrderDetailView({ id }: { id: string }) {
 
   if (q.isPending) {
     return (
-      <div className="mx-auto flex max-w-6xl flex-col gap-6" aria-busy>
+      <div className="flex w-full flex-col gap-6" aria-busy>
         <BackLink />
         <span className="h-8 w-48 animate-shimmer rounded-lg bg-white/[0.07]" />
         <span className="h-64 animate-shimmer rounded-2xl bg-white/[0.04]" />
@@ -348,7 +348,7 @@ export function OrderDetailView({ id }: { id: string }) {
   if (q.isError && !q.data) {
     const missing = isApiError(q.error) && q.error.status === 404
     return (
-      <div className="mx-auto flex max-w-6xl flex-col gap-6">
+      <div className="flex w-full flex-col gap-6">
         <BackLink />
         <Alert>{missing ? 'This order doesn’t exist (check the link).' : q.error.message}</Alert>
         {!missing ? (
@@ -366,7 +366,7 @@ export function OrderDetailView({ id }: { id: string }) {
   const payable = canEdit && canReceivePayment(order)
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <div className="flex flex-col gap-4">
         <BackLink />
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">

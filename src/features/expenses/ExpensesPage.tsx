@@ -185,7 +185,7 @@ export function ExpensesPage() {
   const categoryOptions = (categories.data?.items ?? []).map((c) => ({ value: c.id, label: c.name }))
 
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-5">
+    <div className="flex w-full flex-col gap-5">
       <PageHeader
         eyebrow="Money"
         title="Expenses"

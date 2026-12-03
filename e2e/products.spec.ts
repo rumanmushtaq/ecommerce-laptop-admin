@@ -64,7 +64,7 @@ test.describe('product list (UI, fake API)', () => {
     await expect(row(page, 'Lenovo ThinkPad X1 Carbon')).toContainText('Draft')
     // newest first by default
     await expect(page.getByRole('row').nth(1)).toHaveAccessibleName('Open ASUS ROG Zephyrus G14')
-    await expect(page.getByText('Showing 7 of 7')).toBeVisible()
+    await expect(page.getByText('Showing 1–7 of 7')).toBeVisible()
     await expect(row(page, 'ASUS Zenbook 14 OLED'), 'archived products are hidden by default').toHaveCount(0)
     await page.getByLabel('Status').selectOption('ARCHIVED')
     await expect(row(page, 'ASUS Zenbook 14 OLED')).toContainText('Archived')
@@ -96,7 +96,7 @@ test.describe('product list (UI, fake API)', () => {
     await expect(page.getByText('No products match')).toBeVisible()
     await page.getByRole('button', { name: 'Clear search' }).click()
     await expect(page).toHaveURL(/\/products$/)
-    await expect(page.getByText('Showing 7 of 7')).toBeVisible()
+    await expect(page.getByText('Showing 1–7 of 7')).toBeVisible()
   })
 
   test('filters (status, category › subcategory, brand, low stock) live in the URL', async ({ page }) => {
@@ -112,7 +112,7 @@ test.describe('product list (UI, fake API)', () => {
     await expect(page.getByLabel('Subcategory')).toBeDisabled()
     await page.getByLabel('Category', { exact: true }).selectOption({ label: 'Desktops' })
     await expect(page).toHaveURL(/categoryId=cat_/)
-    await expect(page.getByText('Showing 2 of 2')).toBeVisible()
+    await expect(page.getByText('Showing 1–2 of 2')).toBeVisible()
     await page.getByLabel('Subcategory').selectOption({ label: 'Mini PCs' })
     await expect(page).toHaveURL(/categoryId=cat_.*subcategoryId=sub_/)
     await expect(row(page, 'ASUS NUC 14 Pro')).toBeVisible()
@@ -122,7 +122,7 @@ test.describe('product list (UI, fake API)', () => {
     await expect(page).not.toHaveURL(/subcategoryId/)
 
     await page.getByLabel('Brand').selectOption({ label: 'Apple' })
-    await expect(page.getByText('Showing 2 of 2')).toBeVisible()
+    await expect(page.getByText('Showing 1–2 of 2')).toBeVisible()
     await page.getByRole('button', { name: 'Low stock' }).click()
     await expect(page.getByRole('button', { name: 'Low stock' })).toHaveAttribute('aria-pressed', 'true')
     await expect(page).toHaveURL(/lowStock=1/)
@@ -137,7 +137,7 @@ test.describe('product list (UI, fake API)', () => {
 
     await page.getByRole('button', { name: 'Clear filters' }).click()
     await expect(page).toHaveURL(/\/products$/)
-    await expect(page.getByText('Showing 7 of 7')).toBeVisible()
+    await expect(page.getByText('Showing 1–7 of 7')).toBeVisible()
   })
 
   test('sort is kept in the URL and applied by the server', async ({ page }) => {
@@ -156,7 +156,7 @@ test.describe('product list (UI, fake API)', () => {
     await expect(page).toHaveURL(/\/products$/)
   })
 
-  test('"Load more" appends the next server page', async ({ page }) => {
+  test('pages through the server 20 rows at a time, page kept in the URL', async ({ page }) => {
     const { fake, ids } = await fakeCatalog(page)
     for (let i = 1; i <= 55; i += 1) {
       fake.addProduct({
@@ -168,11 +168,30 @@ test.describe('product list (UI, fake API)', () => {
       })
     }
     await openList(page)
-    await expect(page.getByText('Showing 50 of 62')).toBeVisible()
-    await page.getByRole('button', { name: 'Load more' }).click()
-    await expect(page.getByText('Showing 62 of 62')).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Load more' })).toHaveCount(0)
-    expect(fake.callsTo('GET', '/products').map((c) => c.query.get('page'))).toEqual(['1', '2'])
+    await expect(page.getByText('Showing 1–20 of 62')).toBeVisible()
+    await expect(page.getByRole('row')).toHaveCount(21)
+    await expect(page.getByRole('button', { name: 'Previous page' })).toBeDisabled()
+
+    await page.getByRole('button', { name: 'Next page' }).click()
+    await expect(page).toHaveURL(/\/products\?page=2$/)
+    await expect(page.getByText('Showing 21–40 of 62')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Page 2' })).toHaveAttribute('aria-current', 'page')
+
+    await page.getByRole('button', { name: 'Page 4' }).click()
+    await expect(page.getByText('Showing 61–62 of 62')).toBeVisible()
+    await expect(page.getByRole('row')).toHaveCount(3)
+    await expect(page.getByRole('button', { name: 'Next page' })).toBeDisabled()
+
+    // a reload stays on the page; a new filter starts again at page 1
+    await page.reload()
+    await expect(page.getByText('Showing 61–62 of 62')).toBeVisible()
+    await page.getByLabel('Brand').selectOption({ label: 'Apple' })
+    await expect(page).not.toHaveURL(/page=/)
+    await expect(page.getByText('Showing 1–2 of 2')).toBeVisible()
+    await expect(page.getByRole('navigation', { name: 'Pages' })).toHaveCount(0)
+
+    const pages = fake.callsTo('GET', '/products').map((c) => [c.query.get('page'), c.query.get('pageSize')])
+    expect(pages.slice(0, 4)).toEqual([['1', '20'], ['2', '20'], ['4', '20'], ['4', '20']])
   })
 
   test('row click opens the editor; "New product" opens an empty one', async ({ page }) => {

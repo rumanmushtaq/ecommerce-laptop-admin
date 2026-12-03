@@ -2,11 +2,11 @@
 
 import { formatPKR, type ProductListItem } from '@/shared'
 import { createColumnHelper } from '@tanstack/react-table'
-import { clsx } from 'clsx'
-import { ChevronRight, Package, Plus, RefreshCw, Star, TriangleAlert } from 'lucide-react'
+import { Package, Plus, RefreshCw, Star, TriangleAlert } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Suspense, useMemo } from 'react'
+import { Suspense, useEffect } from 'react'
+import { Pagination } from '@/components/table/Pagination'
 import { VirtualTable } from '@/components/table/VirtualTable'
 import { Button } from '@/components/ui/Button'
 import { ForbiddenView } from '@/components/ui/Forbidden'
@@ -18,7 +18,7 @@ import { useCatalogPermissions } from '@/features/catalog/usePermissions'
 import { ProductFilters } from '@/features/products/ProductFilters'
 import { StatusBadge } from '@/features/products/StatusBadge'
 import { useProductListParams } from '@/features/products/useProductListParams'
-import { useProductList } from '@/features/products/useProducts'
+import { PAGE_SIZE, useProductList } from '@/features/products/useProducts'
 import { isApiError } from '@/lib/api'
 import { formatDateTime, timeAgo } from '@/lib/format'
 
@@ -109,19 +109,31 @@ const columns = [
 function ProductsList() {
   const router = useRouter()
   const { me, canView, canEdit } = useCatalogPermissions()
-  const { params, active } = useProductListParams()
+  const { params, update, active } = useProductListParams()
   const list = useProductList(params, canView)
   const categories = useCategories(canView)
   const brands = useBrands(canView)
 
-  const rows = useMemo(() => list.data?.pages.flatMap((p) => p.items) ?? [], [list.data])
-  const total = list.data?.pages[0]?.total ?? 0
+  const rows = list.data?.items ?? []
+  const total = list.data?.total ?? 0
+  const page = params.page ?? 1
+  const lastPage = Math.max(1, Math.ceil(total / PAGE_SIZE))
+
+  // A page past the end (rows deleted, or an old link) moves back to the last page that has rows
+  useEffect(() => {
+    if (list.data && !list.isPlaceholderData && page > lastPage) update({ page: lastPage })
+  }, [list.data, list.isPlaceholderData, page, lastPage, update])
+
+  const goTo = (next: number) => {
+    update({ page: next })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 
   if (!me) return null
   if (!canView || (isApiError(list.error) && list.error.status === 403)) return <ForbiddenView />
 
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-5">
+    <div className="flex w-full flex-col gap-5">
       <PageHeader
         eyebrow="Catalog"
         title="Products"
@@ -155,13 +167,13 @@ function ProductsList() {
         columns={columns}
         data={rows}
         loading={list.isPending}
-        fetching={list.isFetching && !list.isFetchingNextPage}
+        fetching={list.isFetching}
         getRowId={(p) => p.id}
         onRowClick={(p) => router.push(`/products/${p.id}`)}
         rowLabel={(p) => `Open ${p.name}`}
         rowHeight={64}
         minWidth={1120}
-        height="calc(100dvh - 330px)"
+        height="auto"
         emptyState={
           active ? (
             <>
@@ -179,21 +191,7 @@ function ProductsList() {
         }
       />
 
-      <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
-        <p className="text-[13px] text-mist" aria-live="polite">
-          {list.data ? `Showing ${rows.length} of ${total}` : null}
-        </p>
-        {list.hasNextPage ? (
-          <Button
-            variant="secondary"
-            loading={list.isFetchingNextPage}
-            onClick={() => void list.fetchNextPage()}
-            icon={<ChevronRight aria-hidden className={clsx('size-4 rotate-90')} />}
-          >
-            Load more
-          </Button>
-        ) : null}
-      </div>
+      {list.data ? <Pagination page={page} pageSize={PAGE_SIZE} total={total} onPageChange={goTo} disabled={list.isPlaceholderData} /> : null}
     </div>
   )
 }

@@ -114,7 +114,7 @@ export function ProductEditor({ product, defaults, categories, brands, canSeeCos
   const title = product?.name ?? 'New product'
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <Link href="/products" className="inline-flex items-center gap-1.5 text-[13px] text-mist transition-colors hover:text-ember">

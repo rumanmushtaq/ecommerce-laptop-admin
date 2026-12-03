@@ -25,7 +25,7 @@ export function ProductView({ product, attributes, canSeeCosts }: { product: Pro
   const images = [...product.images].sort((a, b) => a.sortOrder - b.sortOrder)
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <div className="min-w-0">
         <Link href="/products" className="inline-flex items-center gap-1.5 text-[13px] text-mist transition-colors hover:text-ember">
           <ArrowLeft aria-hidden className="size-3.5" /> Products

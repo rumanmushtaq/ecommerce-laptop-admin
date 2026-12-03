@@ -156,7 +156,7 @@ export function PurchaseOrderDetail({ id }: { id: string }) {
 
   if (q.isPending) {
     return (
-      <div className="mx-auto flex max-w-5xl flex-col gap-6" aria-busy>
+      <div className="flex w-full flex-col gap-6" aria-busy>
         <BackLink />
         <span className="h-8 w-48 animate-shimmer rounded-lg bg-white/[0.07]" />
         <span className="h-48 animate-shimmer rounded-2xl bg-white/[0.04]" />
@@ -167,7 +167,7 @@ export function PurchaseOrderDetail({ id }: { id: string }) {
   if (q.isError) {
     const missing = isApiError(q.error) && q.error.status === 404
     return (
-      <div className="mx-auto flex max-w-5xl flex-col gap-6">
+      <div className="flex w-full flex-col gap-6">
         <BackLink />
         <Alert>{missing ? 'This purchase order doesn’t exist (it may have been removed).' : q.error.message}</Alert>
         {!missing ? (
@@ -189,7 +189,7 @@ export function PurchaseOrderDetail({ id }: { id: string }) {
   )
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <Header
         title={po.number}
         mono
@@ -239,7 +239,7 @@ export function NewPurchaseOrder() {
   if (!me) return null
   if (!can(me.role, 'purchasing.manage')) return <ForbiddenView />
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+    <div className="flex w-full flex-col gap-6">
       <Header title="New purchase order" sub="Saved as a draft. Mark it as ordered when you send it to the supplier." />
       <PurchaseOrderEditor />
     </div>

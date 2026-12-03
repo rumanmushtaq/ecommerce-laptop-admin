@@ -31,6 +31,7 @@ export interface VirtualTableProps<T> {
   columns: ColumnDef<T, any>[]
   data: T[]
   rowHeight?: number
+  /** Scroll area height. 'auto' grows the table to fit every row (for paged lists): only the page scrolls. */
   height?: string
   /** First load with no data yet: shows skeleton rows. */
   loading?: boolean
@@ -98,6 +99,9 @@ export function VirtualTable<T>({
     overscan: 8,
   })
 
+  const autoHeight = height === 'auto'
+  const items = autoHeight ? rows.map((_, index) => ({ index, start: index * rowHeight })) : virtualizer.getVirtualItems()
+
   const leafColumns = table.getVisibleLeafColumns()
   const template = leafColumns.map((c) => c.columnDef.meta?.width ?? 'minmax(120px, 1fr)').join(' ')
   const showSkeleton = loading && !shown.length
@@ -126,8 +130,8 @@ export function VirtualTable<T>({
 
       <div
         ref={scrollRef}
-        className="nx-scroll overflow-auto overscroll-contain"
-        style={{ height, minHeight: rowHeight * 5 }}
+        className={clsx('nx-scroll', autoHeight ? 'overflow-x-auto overflow-y-hidden' : 'overflow-auto overscroll-contain')}
+        style={autoHeight ? undefined : { height, minHeight: rowHeight * 5 }}
       >
         <div
           role="table"
@@ -191,7 +195,7 @@ export function VirtualTable<T>({
             ))}
           </div>
 
-          <div role="rowgroup" className="relative" style={{ height: showSkeleton || showEmpty ? undefined : virtualizer.getTotalSize() }}>
+          <div role="rowgroup" className="relative" style={{ height: showSkeleton || showEmpty ? undefined : autoHeight ? rows.length * rowHeight : virtualizer.getTotalSize() }}>
             {showSkeleton
               ? Array.from({ length: SKELETON_ROWS }, (_, i) => (
                   <div
@@ -235,7 +239,7 @@ export function VirtualTable<T>({
             ) : null}
 
             {!showSkeleton && !showEmpty
-              ? virtualizer.getVirtualItems().map((v) => {
+              ? items.map((v) => {
                   const row = rows[v.index]!
                   const clickable = Boolean(onRowClick)
                   return (

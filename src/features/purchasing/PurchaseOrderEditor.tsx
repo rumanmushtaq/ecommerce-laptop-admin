@@ -320,7 +320,7 @@ export function PurchaseOrderEditor({
       {formState.errors.root?.server?.message ? <Alert>{formState.errors.root.server.message}</Alert> : null}
 
       <div className="sticky bottom-0 z-20 -mx-4 border-t border-white/[0.08] bg-ink/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-        <div className="mx-auto flex max-w-5xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="flex items-baseline gap-2">
             <span className="text-[12px] font-medium tracking-wide text-mist uppercase">Total</span>
             <output aria-label="Order total" className="text-xl font-semibold tabular-nums">

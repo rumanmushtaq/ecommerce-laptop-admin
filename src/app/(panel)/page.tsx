@@ -75,7 +75,7 @@ export default function OverviewPage() {
   const firstName = user.name.split(/\s+/)[0]
 
   return (
-    <div className="mx-auto max-w-7xl">
+    <div className="w-full">
       <section className="relative overflow-hidden rounded-3xl border border-white/[0.08] bg-graphite px-6 py-8 sm:px-8 sm:py-10">
         <div className="pointer-events-none absolute -top-32 -right-24 size-[420px] rounded-full bg-[radial-gradient(circle,rgba(255,122,26,0.18),transparent_65%)]" />
         <p className="relative text-[11px] font-medium tracking-[0.2em] text-ember uppercase">Overview</p>

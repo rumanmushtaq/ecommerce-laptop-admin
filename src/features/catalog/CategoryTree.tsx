@@ -55,7 +55,7 @@ export function CategoryTree({ categories, canEdit, onCategoryDialog, onSubcateg
 
   return (
     <>
-      <ul aria-label="Categories" className="flex flex-col gap-4">
+      <ul aria-label="Categories" className="grid items-start gap-4 xl:grid-cols-2">
         {categories.map((category) => {
           const specsOpen = openSpecs.has(category.id)
           return (
