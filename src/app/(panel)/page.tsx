@@ -1,13 +1,14 @@
 'use client'
 
-import { ROLE_LABELS } from '@/shared'
+import { can, ROLE_LABELS, type Role } from '@/shared'
 import { clsx } from 'clsx'
 import { ArrowRight } from 'lucide-react'
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { isLive, navFor, type NavItem } from '@/components/shell/nav'
 import { RoleBadge } from '@/components/ui/RoleBadge'
 import { useMe } from '@/features/auth/useMe'
+import { Dashboard } from '@/features/dashboard/Dashboard'
 
 function greeting(hour: number) {
   if (hour < 5) return 'Working late'
@@ -74,7 +75,7 @@ export default function OverviewPage() {
   const firstName = user.name.split(/\s+/)[0]
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="mx-auto max-w-7xl">
       <section className="relative overflow-hidden rounded-3xl border border-white/[0.08] bg-graphite px-6 py-8 sm:px-8 sm:py-10">
         <div className="pointer-events-none absolute -top-32 -right-24 size-[420px] rounded-full bg-[radial-gradient(circle,rgba(255,122,26,0.18),transparent_65%)]" />
         <p className="relative text-[11px] font-medium tracking-[0.2em] text-ember uppercase">Overview</p>
@@ -89,6 +90,24 @@ export default function OverviewPage() {
         </div>
       </section>
 
+      {can(user.role, 'dashboard.view') ? (
+        <div className="mt-8">
+          {/* The range lives in the URL (useSearchParams) */}
+          <Suspense fallback={null}>
+            <Dashboard />
+          </Suspense>
+        </div>
+      ) : (
+        <StartModules live={live} soon={soon} role={user.role} />
+      )}
+    </div>
+  )
+}
+
+/** Simple start page for roles without the dashboard (staff): the sections they can open. */
+function StartModules({ live, soon, role }: { live: NavItem[]; soon: NavItem[]; role: Role }) {
+  return (
+    <>
       <section aria-labelledby="open-now" className="mt-10">
         <h2 id="open-now" className="text-sm font-medium text-ice">
           Open now
@@ -103,7 +122,7 @@ export default function OverviewPage() {
           </ul>
         ) : (
           <p className="mt-3 rounded-2xl border border-dashed border-white/10 px-5 py-6 text-sm text-mist">
-            Nothing to manage yet for the {ROLE_LABELS[user.role].toLowerCase()} role. Your sections arrive with the
+            Nothing to manage yet for the {ROLE_LABELS[role].toLowerCase()} role. Your sections arrive with the
             next updates below.
           </p>
         )}
@@ -123,6 +142,6 @@ export default function OverviewPage() {
           </ul>
         </section>
       ) : null}
-    </div>
+    </>
   )
 }

@@ -1,7 +1,7 @@
 import type { ImageRef } from '@/shared'
 import { apiFetch, ApiError } from '@/lib/api'
 
-export type UploadFolder = 'categories' | 'brands' | 'products'
+export type UploadFolder = 'categories' | 'brands' | 'products' | 'receipts'
 
 export const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'] as const
 export const ACCEPT_ATTR = ACCEPTED_TYPES.join(',')

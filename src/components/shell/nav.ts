@@ -30,7 +30,7 @@ export interface NavItem {
   description: string
 }
 
-export const CURRENT_PHASE = 4
+export const CURRENT_PHASE = 5
 
 export const NAV: NavItem[] = [
   { label: 'Overview', href: '/', icon: LayoutDashboard, phase: 1, section: 'Main', description: 'Your start page' },
