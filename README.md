@@ -13,15 +13,17 @@ expenses and reports.
 ## Run locally
 
 ```bash
-cp .env.example .env.local   # API_URL=http://127.0.0.1:4000
+cp .env.example .env.local   # API_URL=http://127.0.0.1:4000, STORE_URL=http://127.0.0.1:5188 (product photos)
 npm install
 npm run dev                  # http://localhost:5200 (backend must be running)
+npm run typecheck            # strict check, including unused code
 ```
 
 ## Tests
 
 ```bash
-npx playwright test          # starts the built backend from ../noctis-api on :4100 and this app on :5210
+npx playwright test          # starts the built backend from ../ecommerce-laptop-backend on :4100 and this app on :5210
+                             # (run npm run build there first; E2E_API_DIR=/path/to/backend to use another checkout)
 ```
 
 ## Shared code
