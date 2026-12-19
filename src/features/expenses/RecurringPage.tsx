@@ -247,7 +247,8 @@ export function RecurringPage() {
           )
         },
       }),
-      col.accessor('lastRunOn', {
+      // The last expense really added; a rule made after its day counts as done (lastRunOn) without adding one
+      col.accessor('lastAddedOn', {
         header: 'Last added',
         meta: { width: '124px' },
         cell: (info) => {

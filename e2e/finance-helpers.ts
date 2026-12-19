@@ -245,12 +245,12 @@ export function createFinanceState(role: Role): FinanceState {
   const created = new Date(Date.now() - 90 * 86_400_000).toISOString()
   state.recurring = [
     // Already added this month
-    { id: 'rec-rent', title: 'Shop rent', amount: 150_000_00, dayOfMonth: 1, paymentMethod: 'BANK_TRANSFER', active: true, category: cat('Rent'), lastRunOn: `${month}-01`, createdAt: created },
+    { id: 'rec-rent', title: 'Shop rent', amount: 150_000_00, dayOfMonth: 1, paymentMethod: 'BANK_TRANSFER', active: true, category: cat('Rent'), lastRunOn: `${month}-01`, lastAddedOn: `${month}-01`, createdAt: created },
     // Due (day 1) and not yet added this month: "Run now" adds these two
-    { id: 'rec-internet', title: 'PTCL internet', amount: 6_500_00, dayOfMonth: 1, paymentMethod: 'JAZZCASH', active: true, category: cat('Utilities'), lastRunOn: `${addMonths(month, -1)}-01`, createdAt: created },
-    { id: 'rec-cleaner', title: 'Cleaner salary', amount: 25_000_00, dayOfMonth: 1, paymentMethod: 'CASH', active: true, category: cat('Salaries'), lastRunOn: null, createdAt: created },
+    { id: 'rec-internet', title: 'PTCL internet', amount: 6_500_00, dayOfMonth: 1, paymentMethod: 'JAZZCASH', active: true, category: cat('Utilities'), lastRunOn: `${addMonths(month, -1)}-01`, lastAddedOn: `${addMonths(month, -1)}-01`, createdAt: created },
+    { id: 'rec-cleaner', title: 'Cleaner salary', amount: 25_000_00, dayOfMonth: 1, paymentMethod: 'CASH', active: true, category: cat('Salaries'), lastRunOn: null, lastAddedOn: null, createdAt: created },
     // Paused
-    { id: 'rec-adobe', title: 'Adobe subscription', amount: 9_000_00, dayOfMonth: 31, paymentMethod: 'CARD', active: false, category: cat('Software'), lastRunOn: `${addMonths(month, -3)}-28`, createdAt: created },
+    { id: 'rec-adobe', title: 'Adobe subscription', amount: 9_000_00, dayOfMonth: 31, paymentMethod: 'CARD', active: false, category: cat('Software'), lastRunOn: `${addMonths(month, -3)}-28`, lastAddedOn: `${addMonths(month, -3)}-28`, createdAt: created },
   ]
   state.dashboard = defaultDashboard(state)
   return state
@@ -501,6 +501,7 @@ async function handle(state: FinanceState, route: Route, method: string, path: s
         const now = new Date().toISOString()
         state.expenses.push({ id, title: r.title, amount: r.amount, date: due, paymentMethod: r.paymentMethod, vendor: null, note: 'Added automatically', receipt: null, category: r.category, recurringId: r.id, createdBy: null, createdAt: now, updatedAt: now })
         r.lastRunOn = t
+        r.lastAddedOn = due
         created.push({ recurringId: r.id, expenseId: id, title: r.title, amount: r.amount, date: due })
       }
       return json(route, 200, { created })
@@ -523,6 +524,7 @@ async function handle(state: FinanceState, route: Route, method: string, path: s
         category: { id: c.id, name: c.name, color: c.color },
         // Not back-filled for this month when created after its day
         lastRunOn: t >= due ? t : null,
+        lastAddedOn: null,
         createdAt: new Date().toISOString(),
       }
       state.recurring.push(row)
