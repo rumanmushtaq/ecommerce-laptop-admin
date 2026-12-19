@@ -7,7 +7,7 @@
     "dev": "next dev --port 5200",
     "build": "next build",
     "start": "next start --port 5200",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit -p tsconfig.typecheck.json",
     "e2e": "playwright test"
   },
   "dependencies": {

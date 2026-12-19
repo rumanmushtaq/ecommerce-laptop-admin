@@ -1,0 +1,12 @@
+{
+  // npm run typecheck: the base config plus the unused-code checks. They live here, not in tsconfig.json, because
+  // `next build` type-checks with tsconfig.json, which `next dev` makes include its generated .next/dev/types, and
+  // that generated code has unused imports: with these flags there, every build after a dev session failed.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "tsBuildInfoFile": ".next/cache/tsconfig.typecheck.tsbuildinfo"
+  },
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"]
+}
