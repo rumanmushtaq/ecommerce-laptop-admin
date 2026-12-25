@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Geist, Geist_Mono, Instrument_Serif } from 'next/font/google'
+import { InlineScript } from '@/components/InlineScript'
+import { EARLY_SUBMIT_SCRIPT } from '@/lib/early-submit-script'
 import { Providers } from './providers'
 import './globals.css'
 
@@ -30,6 +32,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${geist.variable} ${geistMono.variable} ${instrument.variable}`}
       style={{ backgroundColor: '#0a0a0b', colorScheme: 'dark' }}
     >
+      <head>
+        <InlineScript code={EARLY_SUBMIT_SCRIPT} />
+      </head>
       <body style={{ backgroundColor: '#0a0a0b', color: '#f5f3f0' }}>
         <Providers>{children}</Providers>
       </body>
