@@ -40,8 +40,9 @@ export function Dialog({ open, onClose, title, description, children }: DialogPr
         e.preventDefault()
         onClose()
       }}
-      onClose={() => {
-        if (open) onClose()
+      onClose={(e) => {
+        // The close event arrives late: ignore the one from a previous close when the dialog is open again
+        if (open && !e.currentTarget.open) onClose()
       }}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose()
