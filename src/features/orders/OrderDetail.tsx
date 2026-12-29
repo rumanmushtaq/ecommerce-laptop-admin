@@ -19,6 +19,7 @@ import {
 import Link from 'next/link'
 import { useState } from 'react'
 import { Alert } from '@/components/ui/Alert'
+import { LazyImg } from '@/components/ui/LazyImg'
 import { Button } from '@/components/ui/Button'
 import { ForbiddenView } from '@/components/ui/Forbidden'
 import { useMe } from '@/features/auth/useMe'
@@ -47,8 +48,7 @@ const RETURN_LABELS: Record<Order['returns'][number]['status'], string> = {
 
 function Thumb({ src, alt }: { src: string | null; alt: string }) {
   return src ? (
-    // eslint-disable-next-line @next/next/no-img-element -- Cloudinary / API URLs, sized by CSS
-    <img src={src} alt={alt} loading="lazy" className="size-12 shrink-0 rounded-lg border border-white/[0.08] bg-coal object-cover" />
+    <LazyImg src={src} alt={alt} className="size-12 shrink-0 rounded-lg border border-white/[0.08] bg-coal object-cover" />
   ) : (
     <span className="grid size-12 shrink-0 place-items-center rounded-lg border border-white/[0.08] bg-coal text-mist">
       <ImageOff aria-hidden className="size-4" />

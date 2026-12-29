@@ -5,6 +5,7 @@ import { CircleAlert, ImageOff, TriangleAlert } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
+import { LazyImg } from '@/components/ui/LazyImg'
 import { isApiError } from '@/lib/api'
 
 export function FormError({ message }: { message?: string }) {
@@ -28,8 +29,7 @@ export function Thumb({ url, alt, size = 40, className }: { url?: string | null;
       style={{ width: size, height: size }}
     >
       {url ? (
-        // eslint-disable-next-line @next/next/no-img-element -- Cloudinary or the API's local store
-        <img src={url} alt={alt} loading="lazy" className="size-full object-cover" />
+        <LazyImg src={url} alt={alt} className="size-full object-cover" />
       ) : (
         <ImageOff aria-hidden className="size-4 text-mist/50" />
       )}

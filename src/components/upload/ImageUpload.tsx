@@ -5,6 +5,7 @@ import { useMutation } from '@tanstack/react-query'
 import { clsx } from 'clsx'
 import { ArrowDown, ArrowUp, ImagePlus, LoaderCircle, RefreshCw, Trash2, UploadCloud } from 'lucide-react'
 import { useId, useRef, useState, type DragEvent, type ReactNode } from 'react'
+import { LazyImg } from '@/components/ui/LazyImg'
 import { isApiError } from '@/lib/api'
 import { ACCEPT_ATTR, checkImageFile, uploadImage, type UploadFolder } from './uploadImage'
 
@@ -300,8 +301,7 @@ export function MultiImageUpload<T extends ImageRef>({
               className="flex flex-col gap-3 rounded-xl border border-white/[0.08] bg-coal p-3 sm:flex-row sm:items-start"
             >
               <div className="relative size-24 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-ink">
-                {/* eslint-disable-next-line @next/next/no-img-element -- Cloudinary or the API's local store */}
-                <img src={item.url} alt={`Photo ${index + 1}`} className="size-full object-cover" />
+                <LazyImg src={item.url} alt={`Photo ${index + 1}`} className="size-full object-cover" />
                 {index === 0 ? (
                   <span className="absolute top-1.5 left-1.5 rounded-full bg-ember px-1.5 py-px text-[10px] font-semibold tracking-wide text-ink uppercase">
                     Cover

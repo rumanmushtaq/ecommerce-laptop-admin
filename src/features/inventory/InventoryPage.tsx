@@ -9,6 +9,7 @@ import { useCallback, useMemo, useRef, useState } from 'react'
 import { VirtualTable } from '@/components/table/VirtualTable'
 import { Button } from '@/components/ui/Button'
 import { ForbiddenView } from '@/components/ui/Forbidden'
+import { LazyImg } from '@/components/ui/LazyImg'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useMe } from '@/features/auth/useMe'
 import { isApiError } from '@/lib/api'
@@ -24,7 +25,7 @@ const number = new Intl.NumberFormat('en-US')
 
 function Thumb({ src }: { src: string | null }) {
   return src ? (
-    <img src={src} alt="" loading="lazy" className="size-10 rounded-lg border border-white/[0.08] bg-coal object-cover" />
+    <LazyImg src={src} alt="" className="size-10 rounded-lg border border-white/[0.08] bg-coal object-cover" />
   ) : (
     <span className="grid size-10 place-items-center rounded-lg border border-white/[0.08] bg-coal text-mist/60">
       <ImageOff aria-hidden className="size-4" />
