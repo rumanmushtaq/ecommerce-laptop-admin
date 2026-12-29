@@ -43,7 +43,7 @@ const toValues = (d?: DiscountCodeDto): DiscountCodeInput =>
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 function randomCode() {
   const bytes = crypto.getRandomValues(new Uint8Array(6))
-  return `NOCTIS-${Array.from(bytes, (b) => ALPHABET[b % ALPHABET.length]).join('')}`
+  return `ELITE-${Array.from(bytes, (b) => ALPHABET[b % ALPHABET.length]).join('')}`
 }
 
 /** Code input: upper-cases as you type (the API stores codes upper-case) and can make up a random code. */

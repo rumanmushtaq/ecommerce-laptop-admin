@@ -120,7 +120,7 @@ export function Sidebar({ user }: { user: SessionUser }) {
         )}
       >
         <div className={clsx('flex h-16 items-center', collapsed ? 'justify-center' : 'px-5')}>
-          <Link href="/" aria-label="Noctis Admin home" className="rounded-lg">
+          <Link href="/" aria-label="Elite IT Traders Admin home" className="rounded-lg">
             <Logo compact={collapsed} />
           </Link>
         </div>

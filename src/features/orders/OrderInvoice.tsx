@@ -29,15 +29,6 @@ const PRINT_CSS = `
 }
 `
 
-function Mark() {
-  return (
-    <svg viewBox="0 0 32 32" aria-hidden className="size-10 shrink-0">
-      <rect width="32" height="32" rx="8" fill="#111112" />
-      <path d="M10 22.5V9.5l12 13v-13" fill="none" stroke="#ff7a1a" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  )
-}
-
 function Party({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="min-w-0">
@@ -56,12 +47,10 @@ function Paper({ order }: { order: OrderDetail }) {
       className="nx-invoice-paper mx-auto w-full max-w-[210mm] rounded-sm bg-white px-5 py-8 text-neutral-900 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.45)] sm:px-12 sm:py-12"
     >
       <header className="flex flex-col gap-6 border-b border-neutral-200 pb-6 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex items-center gap-3">
-          <Mark />
-          <div>
-            <p className="font-serif text-[28px] leading-none italic">Noctis</p>
-            <p className="mt-1 text-[12px] text-neutral-500">Laptops, PCs and displays</p>
-          </div>
+        <div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/logo-wide-light.webp" alt="Elite IT Traders" width={743} height={176} className="h-14 w-auto" />
+          <p className="mt-2 text-[12px] text-neutral-500">Laptops, PCs and displays</p>
         </div>
         <div className="sm:text-right">
           <h1 className="text-[22px] font-semibold tracking-tight">Invoice</h1>
@@ -162,7 +151,7 @@ function Paper({ order }: { order: OrderDetail }) {
       <footer className="mt-10 border-t border-neutral-200 pt-5 text-[12.5px] leading-relaxed text-neutral-600">
         <p className="font-medium text-neutral-900">Cash on delivery</p>
         <p>Please pay the courier the total above when your order arrives. Keep this invoice for your warranty.</p>
-        <p className="mt-4 font-serif text-[18px] text-neutral-900 italic">Thank you for shopping with Noctis.</p>
+        <p className="mt-4 font-serif text-[18px] text-neutral-900 italic">Thank you for shopping with Elite IT Traders.</p>
       </footer>
     </article>
   )

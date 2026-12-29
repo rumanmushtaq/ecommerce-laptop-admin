@@ -144,7 +144,7 @@ test.describe('create and edit (mocked API)', () => {
     await page.getByRole('button', { name: 'New code' }).click()
     const dialog = newDialog(page)
     await dialog.getByRole('button', { name: 'Generate' }).click()
-    await expect(dialog.getByLabel('Code', { exact: true })).toHaveValue(/^NOCTIS-[A-Z0-9]{6}$/)
+    await expect(dialog.getByLabel('Code', { exact: true })).toHaveValue(/^ELITE-[A-Z0-9]{6}$/)
     await dialog.getByLabel('Code', { exact: true }).fill('WINTER5K')
 
     await dialog.getByLabel('Percent off').fill('10')

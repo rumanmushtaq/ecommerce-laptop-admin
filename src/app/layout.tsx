@@ -16,8 +16,8 @@ const instrument = Instrument_Serif({
 })
 
 export const metadata: Metadata = {
-  title: { default: 'Noctis Admin', template: '%s · Noctis Admin' },
-  description: 'Noctis store administration',
+  title: { default: 'Elite IT Traders Admin', template: '%s · Elite IT Traders Admin' },
+  description: 'Elite IT Traders store administration',
   robots: { index: false, follow: false },
 }
 

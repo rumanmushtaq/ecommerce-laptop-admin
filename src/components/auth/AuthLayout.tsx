@@ -21,7 +21,7 @@ export function AuthLayout({ title, description, children }: { title: string; de
             maskImage: 'radial-gradient(ellipse at 30% 40%, black, transparent 70%)',
           }}
         />
-        <Logo className="relative" />
+        <Logo full className="relative" />
         <div className="relative max-w-md">
           <p className="text-[12px] font-medium tracking-[0.22em] text-ember uppercase">Store control room</p>
           <p className="mt-4 font-serif text-5xl leading-[1.05] text-bone">
@@ -31,7 +31,7 @@ export function AuthLayout({ title, description, children }: { title: string; de
             Products, stock, orders and your team — managed from the same dark, quiet panel.
           </p>
         </div>
-        <p className="relative text-xs text-mist/70">© Noctis · Staff access only</p>
+        <p className="relative text-xs text-mist/70">© Elite IT Traders · Staff access only</p>
       </section>
 
       {/* Form side */}

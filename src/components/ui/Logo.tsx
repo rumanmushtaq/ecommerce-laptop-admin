@@ -1,29 +1,14 @@
-import { clsx } from 'clsx'
+/* eslint-disable @next/next/no-img-element */
+import clsx from 'clsx'
 
-/** The Noctis mark (same N as the storefront favicon) with the wordmark. */
-export function Logo({ compact = false, className }: { compact?: boolean; className?: string }) {
+/** The Elite IT Traders logo (dark-theme artwork: the admin is always dark). `compact`: icon only; `full`: stacked, with the tagline. */
+export function Logo({ compact = false, full = false, className }: { compact?: boolean; full?: boolean; className?: string }) {
+  if (compact) return <img src="/brand/logo-mark-dark.webp" alt="Elite IT Traders Admin" width={207} height={176} className={clsx('h-9 w-auto shrink-0', className)} />
+  if (full) return <img src="/brand/logo-full-dark.webp" alt="Elite IT Traders" width={640} height={506} className={clsx('h-auto w-56 shrink-0', className)} />
   return (
-    <span className={clsx('inline-flex items-center gap-2.5', className)}>
-      <svg viewBox="0 0 32 32" aria-hidden className="size-8 shrink-0">
-        <rect width="32" height="32" rx="8" className="fill-coal" />
-        <rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="rgba(255,255,255,0.1)" />
-        <path
-          d="M10 22.5V9.5l12 13v-13"
-          fill="none"
-          stroke="#ff7a1a"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-      {compact ? (
-        <span className="sr-only">Noctis Admin</span>
-      ) : (
-        <span className="flex items-baseline gap-1.5">
-          <span className="font-serif text-[22px] leading-none italic">Noctis</span>
-          <span className="text-[11px] font-medium tracking-[0.18em] text-mist uppercase">Admin</span>
-        </span>
-      )}
+    <span className={clsx('inline-flex items-center gap-2', className)}>
+      <img src="/brand/logo-wide-dark.webp" alt="Elite IT Traders" width={741} height={176} className="h-9 w-auto shrink-0" />
+      <span className="text-[10px] font-medium tracking-[0.12em] text-mist uppercase">Admin</span>
     </span>
   )
 }

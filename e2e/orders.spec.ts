@@ -552,7 +552,7 @@ test.describe('invoice (mocked API)', () => {
     const invoice = page.getByRole('article', { name: `Invoice ${order.number}` })
     await expect(invoice.getByRole('heading', { name: 'Invoice' })).toBeVisible()
     await expect(invoice.getByTestId('invoice-number')).toHaveText(order.number)
-    await expect(invoice).toContainText('Noctis')
+    await expect(invoice.getByRole('img', { name: 'Elite IT Traders' })).toBeVisible()
     await expect(invoice).toContainText('Fatima Noor')
     await expect(invoice).toContainText('Karachi, Sindh')
     await expect(invoice.getByTestId('invoice-line')).toHaveCount(2)
@@ -560,7 +560,7 @@ test.describe('invoice (mocked API)', () => {
     await expect(invoice).toContainText('Discount (NOCTIS20)')
     await expect(invoice.getByTestId('invoice-total')).toHaveText(formatPKR(order.total))
     await expect(invoice).toContainText('Cash on delivery')
-    await expect(invoice).toContainText('Thank you for shopping with Noctis.')
+    await expect(invoice).toContainText('Thank you for shopping with Elite IT Traders.')
     await expect(invoice).not.toContainText('Cost')
     await expect(invoice).not.toContainText('Profit')
 
