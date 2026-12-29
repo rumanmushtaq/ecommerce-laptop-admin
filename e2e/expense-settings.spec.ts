@@ -217,8 +217,10 @@ test.describe('recurring expenses (mocked API)', () => {
     await expect(result).toContainText('Cleaner salary')
     await expect(result).toContainText('Rs 25,000')
     await result.getByRole('link', { name: 'View expenses' }).click()
-    await expect(page.getByRole('row', { name: 'Edit Cleaner salary', exact: true })).toBeVisible()
     await expect(page.getByTestId('expense-count')).toHaveText('62')
+    // Dated the 1st: late in the month it is too far down the newest-first list to be rendered, so search for it
+    await page.getByLabel('Search expenses').fill('Cleaner salary')
+    await expect(page.getByRole('row', { name: 'Edit Cleaner salary', exact: true })).toBeVisible()
 
     await page.getByRole('navigation', { name: 'Expenses sections' }).getByRole('link', { name: 'Recurring' }).click()
     await expect(recRow(page, 'Cleaner salary')).not.toContainText('Not yet')
