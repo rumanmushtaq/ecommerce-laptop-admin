@@ -59,7 +59,7 @@ export function LoginForm() {
         label="Email"
         type="email"
         autoComplete="username"
-        placeholder="you@noctis.pk"
+        placeholder="you@example.com"
         autoFocus
       />
       <div className="flex flex-col gap-2">

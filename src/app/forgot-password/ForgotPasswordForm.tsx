@@ -91,7 +91,7 @@ export function ForgotPasswordForm() {
         label="Email"
         type="email"
         autoComplete="username"
-        placeholder="you@noctis.pk"
+        placeholder="you@example.com"
         autoFocus
       />
       {formState.errors.root?.server?.message ? <Alert>{formState.errors.root.server.message}</Alert> : null}
