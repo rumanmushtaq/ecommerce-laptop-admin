@@ -8,12 +8,15 @@ import { useMe } from '@/features/auth/useMe'
 import { ListError } from '@/features/inventory/ui'
 import { isApiError } from '@/lib/api'
 import { AnnouncementEditor, DealEditor, HeroEditor, ShippingEditor, TestimonialsEditor } from './editors'
+import { SliderEditor } from './SliderEditor'
 import { useContentEntries } from './useContent'
 
 function editorFor(entry: SiteContentEntry): ReactNode {
   switch (entry.key as ContentKey) {
     case 'announcement':
       return <AnnouncementEditor entry={entry as SiteContentEntry<'announcement'>} />
+    case 'slider':
+      return <SliderEditor entry={entry as SiteContentEntry<'slider'>} />
     case 'hero':
       return <HeroEditor entry={entry as SiteContentEntry<'hero'>} />
     case 'dealOfWeek':
@@ -42,7 +45,7 @@ export function ContentPage() {
       <PageHeader
         eyebrow="Store"
         title="Site content"
-        description="Text and settings the website shows. Each block saves on its own; the site picks changes up within a minute."
+        description="Slider, text and settings the website shows. Each block saves on its own; the site picks changes up within a minute."
       />
       {content.isError && !content.data ? <ListError message={content.error.message} onRetry={() => void content.refetch()} /> : null}
       {content.isPending ? (

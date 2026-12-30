@@ -104,6 +104,9 @@ const HINT = 'JPEG, PNG, WebP or AVIF, up to 5 MB.'
 const iconButton =
   'grid size-8 place-items-center rounded-lg border border-white/10 bg-ink/70 text-ice backdrop-blur transition-colors hover:border-white/25 hover:text-bone disabled:cursor-not-allowed disabled:opacity-40'
 
+const textButton =
+  'inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/10 bg-ink/70 px-2.5 text-[13px] text-ice transition-colors hover:border-white/25 hover:text-bone disabled:cursor-not-allowed disabled:opacity-40'
+
 interface ImageUploadProps {
   folder: UploadFolder
   value: ImageRef | null | undefined
@@ -112,8 +115,8 @@ interface ImageUploadProps {
   /** Form error for the field (from zod or the API) */
   error?: string
   disabled?: boolean
-  /** Square thumbnail (logos, category images) or wide (banners) */
-  shape?: 'square' | 'wide'
+  /** Square thumbnail (logos, category images), wide (banners) or tall (phone banners) */
+  shape?: 'square' | 'wide' | 'tall'
 }
 
 /**
@@ -131,7 +134,7 @@ export function ImageUpload({ folder, value, onChange, label, error, disabled, s
   }
   const drop = useDrop(take, disabled || uploader.uploading)
   const message = uploader.error ?? error
-  const box = shape === 'wide' ? 'aspect-[16/9] w-full max-w-xs' : 'size-28'
+  const box = { wide: 'aspect-[20/9] w-full max-w-sm', tall: 'aspect-[3/5] w-28', square: 'size-28' }[shape]
 
   return (
     <div className="flex flex-col gap-1.5" role="group" aria-labelledby={`${id}-label`}>
@@ -151,7 +154,7 @@ export function ImageUpload({ folder, value, onChange, label, error, disabled, s
           e.target.value = ''
         }}
       />
-      <div className="flex items-center gap-4">
+      <div className={clsx('flex gap-4', shape === 'wide' ? 'flex-col items-start gap-3' : 'items-center')}>
         {value ? (
           <div className={clsx('relative shrink-0 overflow-hidden rounded-xl border border-white/10 bg-coal', box)} {...drop.handlers}>
             {/* eslint-disable-next-line @next/next/no-img-element -- Cloudinary or the API's local store; no next/image domains */}
@@ -181,7 +184,7 @@ export function ImageUpload({ folder, value, onChange, label, error, disabled, s
             <Progress value={uploader.progress} label="Uploading…" />
           ) : value ? (
             <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={pick} disabled={disabled} className={clsx(iconButton, 'w-auto gap-1.5 px-2.5 text-[13px]')}>
+              <button type="button" onClick={pick} disabled={disabled} className={textButton}>
                 <RefreshCw aria-hidden className="size-3.5" /> Replace
               </button>
               <button
@@ -191,7 +194,7 @@ export function ImageUpload({ folder, value, onChange, label, error, disabled, s
                   onChange(null)
                 }}
                 disabled={disabled}
-                className={clsx(iconButton, 'w-auto gap-1.5 px-2.5 text-[13px] hover:text-plasma')}
+                className={clsx(textButton, 'hover:text-plasma')}
               >
                 <Trash2 aria-hidden className="size-3.5" /> Remove
               </button>

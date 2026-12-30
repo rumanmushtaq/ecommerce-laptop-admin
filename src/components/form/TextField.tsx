@@ -16,6 +16,8 @@ interface TextFieldProps<T extends FieldValues, TOut> {
   hint?: string
   disabled?: boolean
   autoFocus?: boolean
+  /** id of a <datalist> with suggestions */
+  list?: string
 }
 
 /** Text input bound to react-hook-form through Controller. Password fields get a show/hide toggle. */
@@ -29,6 +31,7 @@ export function TextField<T extends FieldValues, TOut = T>({
   hint,
   disabled,
   autoFocus,
+  list,
 }: TextFieldProps<T, TOut>) {
   const id = useId()
   const [reveal, setReveal] = useState(false)
@@ -55,6 +58,7 @@ export function TextField<T extends FieldValues, TOut = T>({
                 placeholder={placeholder}
                 disabled={disabled || field.disabled}
                 autoFocus={autoFocus}
+                list={list}
                 data-autofocus={autoFocus || undefined}
                 spellCheck={type === 'text' ? undefined : false}
                 aria-invalid={error ? true : undefined}

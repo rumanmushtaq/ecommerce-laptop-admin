@@ -149,7 +149,7 @@ export const NAV: NavItem[] = [
     permission: 'content.edit',
     phase: 5,
     section: 'Store',
-    description: 'Hero text, announcement bar and testimonials',
+    description: 'Slider, hero text, announcement bar and testimonials',
   },
   {
     label: 'Team',

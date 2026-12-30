@@ -336,7 +336,7 @@ test.describe('site content behaviour and permissions (mocked API)', () => {
   for (const role of ['OWNER', 'MANAGER'] as const) {
     test(`${role} can edit site content`, async ({ page }) => {
       await openContent(page, role)
-      await expect(page.locator('[data-content-key]')).toHaveCount(5)
+      await expect(page.locator('[data-content-key]')).toHaveCount(Object.keys(CONTENT_LABELS).length)
     })
   }
 
@@ -365,5 +365,44 @@ test.describe('site content behaviour and permissions (mocked API)', () => {
     await openContent(page)
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
     expect(overflow).toBeLessThanOrEqual(0)
+  })
+})
+
+test.describe('slider (mocked API)', () => {
+  const slide = (page: Page, n: number) => card(page, 'Slider').getByRole('group', { name: `Slide ${n}`, exact: true })
+
+  test('edit, preview, reorder, hide, add and remove; saves the whole slider', async ({ page }) => {
+    const api = await openContent(page)
+    const c = card(page, 'Slider')
+    await expect(c.getByTestId('slide-count')).toHaveText('3 of 8')
+    const first = slide(page, 1)
+    await first.getByLabel('Headline', { exact: true }).fill('More for')
+    await first.getByLabel('Headline, orange line').fill('you.')
+    await first.getByLabel('Button', { exact: true }).fill('Shop now')
+    await expect(first.getByTestId('slide-preview')).toContainText('More foryou.')
+    await expect(first.getByTestId('slide-preview')).toContainText('Shop now')
+    await first.getByRole('button', { name: 'Move slide 1 down' }).click()
+    await expect(slide(page, 2).getByRole('button', { name: 'More for you.' })).toHaveAttribute('aria-expanded', 'true')
+    await slide(page, 2).getByRole('switch', { name: 'Show this slide' }).click()
+    await expect(slide(page, 2).getByText('Hidden')).toBeVisible()
+    await slide(page, 3).getByRole('button', { name: 'Remove slide 3' }).click()
+    await c.getByLabel('Seconds per slide').fill('8')
+    await c.getByRole('button', { name: 'Save slider' }).click()
+    await expect(status(c)).toContainText('Saved')
+
+    const [laptops, audio] = CONTENT_DEFAULTS.slider.slides
+    const put = puts(api)[0] as unknown as { path: string; body: unknown }
+    expect(put.body).toEqual({ enabled: true, seconds: 8, slides: [audio, { ...laptops, title: 'More for', accent: 'you.', button: 'Shop now', visible: false }] })
+  })
+
+  test('a new slide needs a picture, and Save opens the slide with the mistake', async ({ page }) => {
+    const api = await openContent(page)
+    const c = card(page, 'Slider')
+    await c.getByRole('button', { name: 'Add slide' }).click()
+    await slide(page, 1).getByRole('button', { expanded: false }).first().click()
+    await expect(slide(page, 4).getByLabel('Button', { exact: true })).toHaveCount(0)
+    await c.getByRole('button', { name: 'Save slider' }).click()
+    await expect(slide(page, 4).getByText('Add a picture')).toBeVisible()
+    expect(puts(api)).toHaveLength(0)
   })
 })

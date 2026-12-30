@@ -27,6 +27,8 @@ const nextConfig: NextConfig = {
       { source: '/api/:path*', destination: `${apiUrl}/:path*` },
       // Seeded products store their photos as /renders/<name>.webp, files that live in the storefront's public/
       { source: '/renders/:path*', destination: `${storeUrl}/renders/:path*` },
+      // The slider's starter pictures live there too
+      { source: '/slides/:path*', destination: `${storeUrl}/slides/:path*` },
     ]
   },
 }

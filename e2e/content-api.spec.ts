@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { CONTENT_DEFAULTS, type SiteContentMap } from '../src/shared'
+import { pngFile } from './catalog-helpers'
 import { db, disconnectDb, tableExists } from './db'
 import { API_NOT_BUILT, apiBuilt } from './env'
 import { USERS } from './fixtures'
@@ -61,6 +62,26 @@ async function openContent(page: Page) {
 }
 
 test.describe('site content (real API)', () => {
+  test('MANAGER: a new slide with an uploaded picture reaches the website', async ({ page }) => {
+    await signIn(page, USERS.manager)
+    await openContent(page)
+    const c = card(page, 'Slider')
+    await c.getByRole('button', { name: 'Add slide' }).click()
+    const slide = c.getByRole('group', { name: 'Slide 4', exact: true })
+    await slide.getByTestId('slides-file-input').first().setInputFiles(pngFile('banner.png'))
+    await expect(slide.getByRole('img', { name: 'Picture preview', exact: true })).toBeVisible()
+    await slide.getByLabel('Headline', { exact: true }).fill('E2E slide')
+    await slide.getByLabel('Button', { exact: true }).fill('Shop')
+    await slide.getByLabel('Button opens', { exact: true }).fill('/shop')
+    await c.getByRole('button', { name: 'Save slider' }).click()
+    await expect(c.getByTestId('content-status')).toHaveText('Saved just now')
+    const { slider } = await storeContent(page)
+    expect(slider.slides).toHaveLength(4)
+    expect(slider.slides[3]).toMatchObject({ title: 'E2E slide', target: '/shop', visible: true, phoneImage: null })
+    expect(slider.slides[3]!.image.url).toMatch(/^\/api\/uploads\/slides\//)
+    expect((await page.request.get(slider.slides[3]!.image.url)).status()).toBe(200)
+  })
+
   test('OWNER: hero and announcement saved on screen reach the public store content; reset removes the row', async ({ page }) => {
     await signIn(page, USERS.owner)
     await openContent(page)
