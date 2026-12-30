@@ -65,6 +65,7 @@ test.describe('catalog with the real API', () => {
     await expect(dialog).toBeHidden()
     const item = page.getByRole('list', { name: 'Categories' }).getByRole('listitem', { name, exact: true })
     await expect(item).toContainText(`/e2e-chairs-${RUN}`)
+    await item.scrollIntoViewIfNeeded() // pictures load once they are near the screen
     await expect(item.locator('img').first()).toHaveAttribute('src', /\/api\/uploads\/categories\//)
     // the stored file is served back
     const src = await item.locator('img').first().getAttribute('src')

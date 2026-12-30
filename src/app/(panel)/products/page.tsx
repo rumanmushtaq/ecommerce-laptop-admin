@@ -2,7 +2,7 @@
 
 import { formatPKR, type ProductListItem } from '@/shared'
 import { createColumnHelper } from '@tanstack/react-table'
-import { Package, Plus, RefreshCw, Star, TriangleAlert } from 'lucide-react'
+import { FileSpreadsheet, Package, Plus, RefreshCw, Star, TriangleAlert } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Suspense, useEffect } from 'react'
@@ -140,13 +140,22 @@ function ProductsList() {
         description={list.data ? `${total} ${total === 1 ? 'product' : 'products'}${active ? ' match' : ''}` : 'Laptops, PCs and displays.'}
         actions={
           canEdit ? (
-            <Link
-              href="/products/new"
-              className="inline-flex h-10 items-center gap-2 rounded-lg bg-ember px-4 text-sm font-medium text-ink shadow-[0_0_0_1px_rgba(255,122,26,0.4),0_8px_24px_-8px_rgba(255,122,26,0.55)] transition-colors hover:bg-ember-soft"
-            >
-              <Plus aria-hidden className="size-4" />
-              New product
-            </Link>
+            <>
+              <Link
+                href="/products/import"
+                className="inline-flex h-10 items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-4 text-sm font-medium text-bone transition-colors hover:border-white/20 hover:bg-white/[0.08]"
+              >
+                <FileSpreadsheet aria-hidden className="size-4" />
+                Upload sheet
+              </Link>
+              <Link
+                href="/products/new"
+                className="inline-flex h-10 items-center gap-2 rounded-lg bg-ember px-4 text-sm font-medium text-ink shadow-[0_0_0_1px_rgba(255,122,26,0.4),0_8px_24px_-8px_rgba(255,122,26,0.55)] transition-colors hover:bg-ember-soft"
+              >
+                <Plus aria-hidden className="size-4" />
+                New product
+              </Link>
+            </>
           ) : null
         }
       />
