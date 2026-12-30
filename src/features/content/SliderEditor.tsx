@@ -123,7 +123,7 @@ export function SliderEditor({ entry }: { entry: SiteContentEntry<'slider'> }) {
     <ContentCard
       contentKey="slider"
       entry={entry}
-      description="The big moving pictures at the top of the home page."
+      description="The big moving pictures below the products on the home page."
       form={form}
       editor={editor}
     >

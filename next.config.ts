@@ -2,7 +2,7 @@ import type { NextConfig } from 'next'
 
 const apiUrl = process.env.API_URL ?? 'http://127.0.0.1:4000'
 // The storefront serves the catalog's product renders (/renders/*.webp); the admin shows the same images
-const storeUrl = (process.env.STORE_URL ?? (process.env.VERCEL ? 'https://ecommerce-laptop-three.vercel.app' : 'http://127.0.0.1:5188')).replace(/\/+$/, '')
+const storeUrl = (process.env.STORE_URL ?? (process.env.VERCEL ? 'https://eliteittraders.store' : 'http://127.0.0.1:5188')).replace(/\/+$/, '')
 
 /** No framing (clickjacking), no MIME sniffing, no full URLs in Referer, no camera/mic/location. */
 const securityHeaders = [
