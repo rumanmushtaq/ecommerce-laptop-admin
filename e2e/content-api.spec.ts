@@ -93,7 +93,7 @@ test.describe('site content (real API)', () => {
 
     const ann = card(page, 'Announcement bar')
     await ann.getByRole('group', { name: 'Message 1' }).getByLabel('Text').fill('E2E: free delivery this weekend')
-    await ann.getByRole('group', { name: 'Message 1' }).getByLabel('Links to').fill('/shop?sort=new')
+    await ann.getByRole('group', { name: 'Message 1' }).getByLabel('Opens (optional)').fill('/shop?sort=new')
     await ann.getByRole('button', { name: 'Remove message 4' }).click()
     await ann.getByRole('button', { name: 'Save announcement bar' }).click()
     await expect(ann.getByTestId('content-status')).toHaveText('Saved just now')

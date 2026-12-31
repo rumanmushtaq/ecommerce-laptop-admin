@@ -2,6 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
+  MAX_ANNOUNCEMENTS,
   announcementContentSchema,
   dealOfWeekContentSchema,
   formatPKR,
@@ -11,13 +12,15 @@ import {
   type SiteContentEntry,
 } from '@/shared'
 import { clsx } from 'clsx'
-import { Megaphone, Plus, Quote, Star } from 'lucide-react'
+import { Plus, Quote, Star } from 'lucide-react'
 import { useState } from 'react'
 import { useFieldArray, useForm, useWatch } from 'react-hook-form'
 import type { z } from 'zod'
+import { ColorField } from '@/components/form/ColorField'
 import { DateTimeField } from '@/components/form/DateTimeField'
 import { MoneyField } from '@/components/form/MoneyField'
 import { NumberField } from '@/components/form/NumberField'
+import { SelectField } from '@/components/form/SelectField'
 import { SwitchField } from '@/components/form/SwitchField'
 import { TextAreaField } from '@/components/form/TextAreaField'
 import { TextField } from '@/components/form/TextField'
@@ -26,7 +29,6 @@ import { comingSundayKarachi, formatKarachiDateTime } from '@/lib/karachi-time'
 import { ContentCard, useContentEditor } from './ContentCard'
 import { RatingField, RowControls } from './fields'
 
-const MAX_MESSAGES = 6
 const MAX_TESTIMONIALS = 12
 
 function ArrayError({ message }: { message?: string }) {
@@ -41,6 +43,22 @@ function ArrayError({ message }: { message?: string }) {
 
 type AnnouncementIn = z.input<typeof announcementContentSchema>
 
+const BAR_COLORS = ['#f9d648', '#ff7a1a', '#171512', '#ffffff', '#b91c1c', '#15803d', '#1d4ed8'] as const
+const BAR_SPEEDS = [
+  { value: 'slow', label: 'Slow' },
+  { value: 'normal', label: 'Normal' },
+  { value: 'fast', label: 'Fast' },
+]
+
+/** Black or white, whichever reads better on the bar's colour: the same rule the website uses. */
+function textOn(hex: string) {
+  const [r = 0, g = 0, b = 0] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? '#171512' : '#ffffff'
+}
+
 export function AnnouncementEditor({ entry }: { entry: SiteContentEntry<'announcement'> }) {
   const form = useForm<AnnouncementIn, unknown, z.output<typeof announcementContentSchema>>({
     resolver: zodResolver(announcementContentSchema),
@@ -49,8 +67,9 @@ export function AnnouncementEditor({ entry }: { entry: SiteContentEntry<'announc
   const editor = useContentEditor('announcement', form)
   const { control, formState } = form
   const messages = useFieldArray({ control, name: 'messages' })
-  const [enabled, watched] = useWatch({ control, name: ['enabled', 'messages'] })
-  const full = messages.fields.length >= MAX_MESSAGES
+  const [enabled, watched, color] = useWatch({ control, name: ['enabled', 'messages', 'color'] })
+  const bar = /^#[0-9a-f]{6}$/i.test(color ?? '') ? color! : '#f9d648'
+  const full = messages.fields.length >= MAX_ANNOUNCEMENTS
   const arrayError = formState.errors.messages?.root?.message ?? formState.errors.messages?.message
   const shown = (watched ?? []).map((m) => m?.text?.trim()).filter(Boolean)
 
@@ -58,16 +77,19 @@ export function AnnouncementEditor({ entry }: { entry: SiteContentEntry<'announc
     <ContentCard
       contentKey="announcement"
       entry={entry}
-      description="The thin strip at the very top of the website. Messages rotate; each one links to a section or page."
+      description="The moving bar at the very top of the website. All messages slide past one after another."
       form={form}
       editor={editor}
       preview={
         <div aria-label="Announcement bar preview" role="img" data-testid="announcement-preview" className="overflow-hidden rounded-lg border border-white/[0.08]">
           {enabled && shown.length ? (
-            <div className="flex items-center gap-3 bg-ember px-3 py-2 text-[12.5px] font-medium text-ink">
-              <Megaphone aria-hidden className="size-3.5 shrink-0" />
-              <span className="truncate">{shown[0]}</span>
-              {shown.length > 1 ? <span className="ml-auto shrink-0 text-[11px] opacity-70">1 / {shown.length}</span> : null}
+            <div className="flex items-center overflow-hidden px-3 py-2 text-[12.5px] font-medium whitespace-nowrap" style={{ background: bar, color: textOn(bar) }}>
+              {shown.map((text, i) => (
+                <span key={i} className="flex shrink-0 items-center">
+                  {i ? <span aria-hidden className="mx-4 size-1 rounded-full bg-current opacity-40" /> : null}
+                  {text}
+                </span>
+              ))}
             </div>
           ) : (
             <div className="bg-coal px-3 py-2 text-[12.5px] text-mist">{enabled ? 'No message to show' : 'Hidden on the website'}</div>
@@ -75,12 +97,16 @@ export function AnnouncementEditor({ entry }: { entry: SiteContentEntry<'announc
         </div>
       }
     >
-      <SwitchField control={control} name="enabled" label="Show the announcement bar" description="Switch off to hide the strip without losing the messages." />
+      <SwitchField control={control} name="enabled" label="Show the announcement bar" description="Switch off to hide the bar without losing the messages." />
+      <div className="grid items-start gap-4 lg:grid-cols-[1fr_260px]">
+        <ColorField control={control} name="color" label="Bar colour" hint="The text turns black or white by itself." presets={BAR_COLORS} />
+        <SelectField control={control} name="speed" label="Speed" options={BAR_SPEEDS} />
+      </div>
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-3">
           <h3 className="text-sm font-medium text-bone">Messages</h3>
           <span className="text-[12.5px] text-mist tabular-nums" data-testid="message-count">
-            {messages.fields.length} of {MAX_MESSAGES}
+            {messages.fields.length} of {MAX_ANNOUNCEMENTS}
           </span>
         </div>
         <ol className="flex flex-col gap-3">
@@ -92,7 +118,7 @@ export function AnnouncementEditor({ entry }: { entry: SiteContentEntry<'announc
               </div>
               <div className="grid gap-3 sm:grid-cols-[1fr_200px]">
                 <TextField control={control} name={`messages.${i}.text`} label="Text" placeholder="Free delivery this weekend" />
-                <TextField control={control} name={`messages.${i}.target`} label="Links to" placeholder="offers or /shop" />
+                <TextField control={control} name={`messages.${i}.target`} label="Opens (optional)" placeholder="/shop" />
               </div>
             </li>
           ))}
@@ -104,12 +130,12 @@ export function AnnouncementEditor({ entry }: { entry: SiteContentEntry<'announc
             size="sm"
             icon={<Plus aria-hidden className="size-4" />}
             disabled={full}
-            onClick={() => messages.append({ text: '', target: 'offers' }, { shouldFocus: true })}
+            onClick={() => messages.append({ text: '', target: '' }, { shouldFocus: true })}
           >
             Add message
           </Button>
           <span className="text-[12.5px] text-mist">
-            {full ? `At most ${MAX_MESSAGES} messages.` : 'Links: a section like offers, why, products — or a path like /shop.'}
+            {full ? `At most ${MAX_ANNOUNCEMENTS} messages.` : 'Opens: a page like /shop, a section like offers, or a phone number like tel:+923001234567. Leave empty for plain text.'}
           </span>
         </div>
       </div>

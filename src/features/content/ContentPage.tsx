@@ -8,6 +8,7 @@ import { useMe } from '@/features/auth/useMe'
 import { ListError } from '@/features/inventory/ui'
 import { isApiError } from '@/lib/api'
 import { AnnouncementEditor, DealEditor, HeroEditor, ShippingEditor, TestimonialsEditor } from './editors'
+import { GoogleReviewsEditor } from './GoogleReviewsEditor'
 import { SliderEditor } from './SliderEditor'
 import { useContentEntries } from './useContent'
 
@@ -23,6 +24,8 @@ function editorFor(entry: SiteContentEntry): ReactNode {
       return <DealEditor entry={entry as SiteContentEntry<'dealOfWeek'>} />
     case 'testimonials':
       return <TestimonialsEditor entry={entry as SiteContentEntry<'testimonials'>} />
+    case 'googleReviews':
+      return <GoogleReviewsEditor entry={entry as SiteContentEntry<'googleReviews'>} />
     case 'shipping':
       return <ShippingEditor entry={entry as SiteContentEntry<'shipping'>} />
     default:

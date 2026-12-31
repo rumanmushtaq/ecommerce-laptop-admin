@@ -56,6 +56,28 @@ test.describe('site content overview (mocked API)', () => {
   })
 })
 
+test('Google reviews: starts with the shop’s own page, add a review, save', async ({ page }) => {
+  const api = await openContent(page)
+  const c = card(page, 'Google reviews and map')
+  const review = (n: number) => c.getByRole('group', { name: `Google review ${n}` })
+  await expect(review(1).getByLabel('Name')).toHaveValue(CONTENT_DEFAULTS.googleReviews.items[0]!.name)
+  await c.getByLabel('Google rating').fill('6')
+  await c.getByRole('button', { name: 'Save google reviews and map' }).click()
+  await expect(c.getByText('Like 4.9')).toBeVisible()
+  expect(puts(api)).toHaveLength(0)
+  await c.getByLabel('Google rating').fill('4.9')
+  await c.getByLabel('Number of Google reviews').fill('3')
+  await c.getByRole('button', { name: 'Add review' }).click()
+  await review(3).getByLabel('Name').fill('Ayesha Khan')
+  await review(3).getByLabel('Review (optional)').fill('Fast delivery to Karachi.')
+  await c.getByRole('button', { name: 'Save google reviews and map' }).click()
+  await expect(status(c)).toHaveText('Saved just now')
+  expect(puts(api)[0]).toMatchObject({
+    path: '/content/googleReviews',
+    body: { rating: '4.9', total: 3, items: [{}, {}, { name: 'Ayesha Khan', rating: 5, when: '', text: 'Fast delivery to Karachi.' }] },
+  })
+})
+
 test.describe('announcement bar (mocked API)', () => {
   test('happy path: edit, reorder, remove, add, toggle; preview follows; saves the whole list', async ({ page }) => {
     const api = await openContent(page)
@@ -65,7 +87,7 @@ test.describe('announcement bar (mocked API)', () => {
     const [m1, m2, m3, m4] = CONTENT_DEFAULTS.announcement.messages
 
     await expect(preview).toContainText(m1!.text)
-    await expect(preview).toContainText('1 / 4')
+    await expect(preview).toContainText(m4!.text)
     await msg(1).getByLabel('Text').fill('Winter Sale — 15% off all ultrabooks')
     await expect(preview).toContainText('Winter Sale — 15% off all ultrabooks')
     await expect(c.getByText('Unsaved changes')).toBeVisible()
@@ -76,14 +98,20 @@ test.describe('announcement bar (mocked API)', () => {
     await expect(msg(3).getByLabel('Text')).toHaveValue(m4!.text)
     await expect(msg(4).getByLabel('Text')).toHaveValue(m3!.text)
     await msg(2).getByRole('button', { name: 'Remove message 2' }).click()
-    await expect(c.getByTestId('message-count')).toHaveText('3 of 6')
+    await expect(c.getByTestId('message-count')).toHaveText('3 of 10')
     await expect(msg(2).getByLabel('Text')).toHaveValue(m4!.text)
     await expect(c.locator(`input[value="${m2!.text}"]`)).toHaveCount(0)
 
     await c.getByRole('button', { name: 'Add message' }).click()
     await expect(msg(4).getByLabel('Text')).toBeFocused()
     await msg(4).getByLabel('Text').fill('New: Studio 16 in stock')
-    await msg(4).getByLabel('Links to').fill('/shop?brand=noctis')
+    await msg(4).getByLabel('Opens (optional)').fill('/shop?brand=noctis')
+
+    // Colour and speed; the preview turns the text white on a dark bar
+    await c.getByRole('button', { name: 'Use #1d4ed8' }).click()
+    await expect(preview.locator('> div')).toHaveCSS('background-color', 'rgb(29, 78, 216)')
+    await expect(preview.locator('> div')).toHaveCSS('color', 'rgb(255, 255, 255)')
+    await c.getByLabel('Speed').selectOption('fast')
 
     await c.getByRole('switch', { name: 'Show the announcement bar' }).click()
     await expect(preview).toHaveText('Hidden on the website')
@@ -98,6 +126,8 @@ test.describe('announcement bar (mocked API)', () => {
       path: '/content/announcement',
       body: {
         enabled: true,
+        color: '#1d4ed8',
+        speed: 'fast',
         messages: [
           { text: 'Winter Sale — 15% off all ultrabooks', target: 'offers' },
           { text: m4!.text, target: m4!.target },
@@ -108,26 +138,25 @@ test.describe('announcement bar (mocked API)', () => {
     })
   })
 
-  test('at most 6 messages, at least 1; empty new messages are caught before saving', async ({ page }) => {
+  test('at most 10 messages, at least 1; empty new messages are caught before saving', async ({ page }) => {
     const api = await openContent(page)
     const c = card(page, 'Announcement bar')
     const add = c.getByRole('button', { name: 'Add message' })
-    await add.click()
-    await add.click()
-    await expect(c.getByTestId('message-count')).toHaveText('6 of 6')
+    for (let n = 0; n < 6; n++) await add.click()
+    await expect(c.getByTestId('message-count')).toHaveText('10 of 10')
     await expect(add).toBeDisabled()
-    await expect(c.getByText('At most 6 messages.')).toBeVisible()
+    await expect(c.getByText('At most 10 messages.')).toBeVisible()
 
-    // The two new ones have no text
+    // The new ones have no text
     await c.getByRole('button', { name: 'Save announcement bar' }).click()
     await expect(c.getByRole('group', { name: 'Message 5' }).getByText('Message is required')).toBeVisible()
-    await expect(c.getByRole('group', { name: 'Message 6' }).getByText('Message is required')).toBeVisible()
+    await expect(c.getByRole('group', { name: 'Message 10' }).getByText('Message is required')).toBeVisible()
     expect(puts(api)).toHaveLength(0)
 
-    await c.getByRole('button', { name: 'Remove message 6' }).click()
+    await c.getByRole('button', { name: 'Remove message 10' }).click()
     await expect(add).toBeEnabled()
-    for (let n = 5; n > 1; n--) await c.getByRole('button', { name: `Remove message ${n}` }).click()
-    await expect(c.getByTestId('message-count')).toHaveText('1 of 6')
+    for (let n = 9; n > 1; n--) await c.getByRole('button', { name: `Remove message ${n}` }).click()
+    await expect(c.getByTestId('message-count')).toHaveText('1 of 10')
     await expect(c.getByRole('button', { name: 'Remove message 1' })).toBeDisabled()
   })
 
@@ -135,14 +164,14 @@ test.describe('announcement bar (mocked API)', () => {
     const api = await openContent(page)
     const c = card(page, 'Announcement bar')
     const first = c.getByRole('group', { name: 'Message 1' })
-    await first.getByLabel('Links to').fill('Not a target!')
+    await first.getByLabel('Opens (optional)').fill('Not a target!')
     await first.getByLabel('Text').fill('x'.repeat(121))
     await c.getByRole('button', { name: 'Save announcement bar' }).click()
-    await expect(first.getByText('Use a path like /shop or a section like offers')).toBeVisible()
+    await expect(first.getByText('Use /shop, offers or tel:+923001234567, or leave it empty')).toBeVisible()
     await expect(first.getByText('At most 120 characters')).toBeVisible()
     expect(puts(api)).toHaveLength(0)
 
-    await first.getByLabel('Links to').fill('offers')
+    await first.getByLabel('Opens (optional)').fill('offers')
     await first.getByLabel('Text').fill('Flash sale tonight')
     api.override(async (req, route, url) => {
       if (req.method() !== 'PUT' || !url.pathname.endsWith('/content/announcement')) return false
